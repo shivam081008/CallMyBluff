@@ -18,17 +18,28 @@ class CloudflareTunnel:
         self._monitor_thread: Optional[threading.Thread] = None
 
     def _locate_binary(self) -> Optional[str]:
-        """Looks for cloudflared.exe in project root or system PATH."""
-        local_path = BASE_DIR / CLOUDFLARED_BIN
-        if local_path.is_file():
-            return str(local_path)
-        system_path = shutil.which("cloudflared")
-        return system_path
+        """Finds cloudflared: on PATH first (cross-platform), then a
+        local copy next to the project as a legacy fallback. No binary
+        is shipped with this repo — never require cloudflared.exe."""
+        system_path = shutil.which(CLOUDFLARED_BIN)
+        if system_path:
+            return system_path
+        for name in ("cloudflared", "cloudflared.exe"):
+            local_path = BASE_DIR / name
+            if local_path.is_file():
+                return str(local_path)
+        return None
 
     def start(self) -> Optional[str]:
         binary = self._locate_binary()
         if not binary:
-            Logger.warn("cloudflared.exe not found in project root or PATH. Remote hosting unavailable.")
+            Logger.warn(
+                "cloudflared not found on PATH or in the project folder. "
+                "Remote hosting unavailable — install it from "
+                "https://developers.cloudflare.com/cloudflare-one/connections/connect/downloads/ "
+                "or run: brew install cloudflared (macOS) / winget install Cloudflare.cloudflared (Windows). "
+                "Local / LAN play still works."
+            )
             return None
 
         # --protocol http2 forces TCP, avoiding router/firewall UDP port 7844 blocks

@@ -206,7 +206,10 @@ const TableController = {
         }
 
         this.turnStatusText.textContent = this.isMyTurn ? "Your Turn!" : "Waiting...";
-        this.turnStatusText.style.color = this.isMyTurn ? "var(--accent-teal)" : "var(--text-muted)";
+        this.turnStatusText.classList.toggle("my-turn", this.isMyTurn);
+        if (this.turnStatusText.parentElement) {
+            this.turnStatusText.parentElement.classList.toggle("my-turn", this.isMyTurn);
+        }
 
         this.btnPlay.disabled = !this.isMyTurn || this.selectedCardIds.size === 0;
         this.btnSkip.disabled = !this.isMyTurn || !table.last_action;
@@ -265,6 +268,10 @@ const TableController = {
             cardEl.className = `hand-card ${this.selectedCardIds.has(card.id) ? 'selected' : ''}`;
             cardEl.style.backgroundImage = `url('/static/assets/cards/${card.image}')`;
             cardEl.style.zIndex = idx + 1;
+            // Fan the hand out from the bottom centre: edge cards tilt
+            // outwards, middle cards stay upright (see table.css).
+            const mid = (cards.length - 1) / 2;
+            cardEl.style.setProperty("--fan-rot", `${((idx - mid) * 3).toFixed(1)}deg`);
 
             cardEl.addEventListener("click", () => {
                 if (this.isRevealActive) return;

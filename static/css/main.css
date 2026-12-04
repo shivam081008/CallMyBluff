@@ -1,15 +1,43 @@
+/* Call My Bluff — casino felt theme.
+   Palette (exact):
+   felt deep #0A2E22 · felt #0F5132 · felt light #177A4C · felt highlight #1E8A58
+   wood #4A2410 · wood dark #2C1508 · gold #D4A017 · gold light #F2C94C · gold deep #9A7208
+   cream #FFF8E7 · cream dim #F3EAD3 · ink #14231B · panel #10231A · panel border #2E5240
+   muted #A8BFAF · danger #C0392B · success #2FBF71
+   The old teal accent is retired. --accent-teal is kept only as a gold
+   alias so older inline JS references (var(--accent-teal)) still render gold.
+   Reference ideas (not code copied): stargazeryan/poker-ui (felt + gold
+   tokens, CardFan, Seat active state), saeedet/feltforge (table themes,
+   card shadows, compact mobile cards), ritwikgarg/PokerFace POKER_UI_GUIDE
+   (emerald felt gradient, wooden border, gold pot pill, pulsing turn state).
+*/
 :root {
-    --bg-dark: #0a0a0f;
-    --panel-dark: #12121a;
-    --panel-border: #232332;
-    --accent-teal: #00f2fe;
-    --accent-teal-glow: rgba(0, 242, 254, 0.35);
-    --accent-purple: #7928ca;
-    --accent-pink: #ff0080;
-    --danger-red: #ff3366;
-    --success-green: #00df8f;
-    --text-white: #ffffff;
-    --text-muted: #8b8b9e;
+    --bg-dark: #07130D;
+    --felt-deep: #0A2E22;
+    --felt: #0F5132;
+    --felt-light: #177A4C;
+    --felt-highlight: #1E8A58;
+    --wood: #4A2410;
+    --wood-dark: #2C1508;
+    --wood-light: #6B3A1C;
+    --gold: #D4A017;
+    --gold-light: #F2C94C;
+    --gold-deep: #9A7208;
+    --cream: #FFF8E7;
+    --cream-dim: #F3EAD3;
+    --ink: #14231B;
+    --panel-dark: #10231A;
+    --panel-border: #2E5240;
+    --accent-teal: #D4A017;
+    --accent-teal-glow: rgba(212, 160, 23, 0.35);
+    --accent-gold: #D4A017;
+    --accent-gold-glow: rgba(212, 160, 23, 0.35);
+    --accent-purple: #7A4A9E;
+    --accent-pink: #C0392B;
+    --danger-red: #C0392B;
+    --success-green: #2FBF71;
+    --text-white: #FFF8E7;
+    --text-muted: #A8BFAF;
     --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
     --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
@@ -29,6 +57,7 @@ html, body {
     min-height: 100vh;
     min-height: 100dvh;
     background-color: var(--bg-dark);
+    background-image: radial-gradient(ellipse at 50% 0%, #0F5132 0%, #07130D 70%);
     color: var(--text-white);
     overflow: hidden;
 }
@@ -80,21 +109,23 @@ body {
 }
 
 .btn-primary {
-    background: var(--accent-teal);
-    color: #000;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    color: var(--ink);
+    border: 1px solid var(--gold-deep);
 }
 .btn-primary:not(:disabled):hover {
-    box-shadow: 0 0 15px var(--accent-teal-glow);
+    box-shadow: 0 0 15px var(--accent-gold-glow);
     transform: translateY(-2px);
 }
 
 .btn-secondary {
-    background: #1e1e2d;
-    color: var(--text-white);
+    background: #14301F;
+    color: var(--cream);
     border: 1px solid var(--panel-border);
 }
 .btn-secondary:not(:disabled):hover {
-    background: #2a2a3e;
+    background: #1D4430;
+    border-color: var(--gold);
 }
 
 .btn-danger {
@@ -102,15 +133,16 @@ body {
     color: #fff;
 }
 .btn-danger:not(:disabled):hover {
-    box-shadow: 0 0 15px rgba(255, 51, 102, 0.4);
+    box-shadow: 0 0 15px rgba(192, 57, 43, 0.4);
 }
 
 .btn-gradient {
-    background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
-    color: #fff;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold) 55%, var(--gold-deep));
+    color: var(--ink);
+    border: 1px solid var(--gold-deep);
 }
 .btn-gradient:not(:disabled):hover {
-    box-shadow: 0 0 20px rgba(255, 0, 128, 0.5);
+    box-shadow: 0 0 20px rgba(212, 160, 23, 0.5);
     transform: translateY(-2px);
 }
 
@@ -127,7 +159,7 @@ body {
 .icon-btn {
     background: none;
     border: none;
-    color: var(--text-white);
+    color: var(--cream);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -136,7 +168,7 @@ body {
     font-size: 1.2rem;
 }
 .icon-btn:hover {
-    color: var(--accent-teal);
+    color: var(--gold-light);
 }
 
 /* Badges */
@@ -150,9 +182,9 @@ body {
 }
 
 .badge-purple {
-    background: rgba(121, 40, 202, 0.25);
-    border: 1px solid rgba(121, 40, 202, 0.6);
-    color: #d8b4fe;
+    background: rgba(212, 160, 23, 0.18);
+    border: 1px solid rgba(212, 160, 23, 0.6);
+    color: var(--gold-light);
 }
 
 /* Entry View Styling */
@@ -164,29 +196,54 @@ body {
 }
 
 .entry-card {
-    background: var(--panel-dark);
-    border: 1px solid var(--panel-border);
+    background: linear-gradient(160deg, #177A4C 0%, #0F5132 55%, #0A2E22 100%);
+    border: 2px solid var(--gold);
+    outline: 6px solid var(--wood);
+    outline-offset: -2px;
     padding: clamp(24px, 5vw, 40px);
     border-radius: 24px;
     max-width: 440px;
     width: 100%;
     text-align: center;
-    box-shadow: var(--card-shadow);
+    box-shadow: var(--card-shadow), 0 0 0 1px rgba(242, 201, 76, 0.35), inset 0 0 40px rgba(0, 0, 0, 0.25);
 }
 
 .logo-title {
     font-size: clamp(2rem, 7vw, 2.6rem);
-    font-weight: 800;
+    font-weight: 900;
     letter-spacing: 1px;
-    color: var(--accent-teal);
-    text-shadow: 0 0 20px var(--accent-teal-glow);
+    line-height: 1.05;
+    color: var(--cream);
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
     margin-bottom: 6px;
 }
 
+.logo-title .wordmark-call {
+    color: var(--cream);
+}
+
+.logo-title .wordmark-my {
+    color: var(--gold-light);
+    font-style: italic;
+}
+
+.logo-title .wordmark-bluff {
+    color: var(--gold-light);
+    display: block;
+    letter-spacing: 4px;
+}
+
 .tagline {
-    color: var(--text-muted);
+    color: var(--cream-dim);
     font-size: clamp(0.8rem, 2.5vw, 0.95rem);
+    margin-bottom: 8px;
+}
+
+.entry-sub {
+    color: var(--gold-light);
+    font-size: clamp(0.75rem, 2.5vw, 0.85rem);
     margin-bottom: 24px;
+    line-height: 1.45;
 }
 
 .input-group {
@@ -197,7 +254,7 @@ body {
 .input-group label {
     display: block;
     font-size: 0.75rem;
-    color: var(--text-muted);
+    color: var(--gold-light);
     margin-bottom: 6px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -207,10 +264,10 @@ body {
 .join-box input {
     width: 100%;
     padding: 12px 14px;
-    background: #0d0d14;
+    background: #07130D;
     border: 1px solid var(--panel-border);
     border-radius: 12px;
-    color: #fff;
+    color: var(--cream);
     font-size: 1rem;
     outline: none;
     transition: border-color 0.2s;
@@ -218,7 +275,7 @@ body {
 
 .input-group input:focus,
 .join-box input:focus {
-    border-color: var(--accent-teal);
+    border-color: var(--gold);
 }
 
 .entry-actions {
@@ -239,13 +296,13 @@ body {
     left: 0;
     width: 100%;
     height: 1px;
-    background: var(--panel-border);
+    background: var(--gold-deep);
 }
 .divider span {
     position: relative;
-    background: var(--panel-dark);
+    background: #0F5132;
     padding: 0 12px;
-    color: var(--text-muted);
+    color: var(--gold-light);
     font-size: 0.8rem;
     font-weight: 600;
 }
@@ -284,12 +341,12 @@ body {
 }
 
 .toast {
-    background: #181824;
+    background: #10231A;
     border: 1px solid var(--panel-border);
-    border-left: 4px solid var(--accent-teal);
+    border-left: 4px solid var(--gold);
     padding: 10px 16px;
     border-radius: 8px;
-    color: #fff;
+    color: var(--cream);
     font-size: 0.85rem;
     box-shadow: 0 8px 20px rgba(0,0,0,0.5);
     animation: slideIn 0.3s ease forwards;

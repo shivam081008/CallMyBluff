@@ -41,6 +41,13 @@ class GameEngine:
         self.winner_id: Optional[str] = None
         self.is_game_over: bool = False
 
+        # Pending win: set when a player empties their hand by playing.
+        # It is only confirmed once the next player skips (accepting the
+        # claim), plays on (also accepting it), or a bluff challenge
+        # resolves in the player's favour. Until then the player can
+        # still be caught bluffing and the win is not final.
+        self.pending_winner_id: Optional[str] = None
+
         self._deal()
 
     def _deal(self):
@@ -51,6 +58,32 @@ class GameEngine:
     @property
     def current_player_id(self) -> str:
         return self.player_ids[self.current_turn_index]
+
+    def remove_player(self, player_id: str) -> None:
+        """Drops a disconnected player from the turn rotation so the game
+        does not stall on their turn. Their cards leave the game with
+        them. If they held the turn, the next player in line takes it.
+        If only one player is left, that player wins."""
+        if player_id not in self.player_ids:
+            return
+        removed_index = self.player_ids.index(player_id)
+        self.player_ids.remove(player_id)
+        self.hands.pop(player_id, None)
+        if self.pending_winner_id == player_id:
+            self.pending_winner_id = None
+        if not self.player_ids:
+            self.is_game_over = True
+            return
+        if removed_index < self.current_turn_index:
+            self.current_turn_index -= 1
+        # If removed_index == current_turn_index, the next player has
+        # slid into the same index, so the turn passes to them as-is.
+        if self.current_turn_index >= len(self.player_ids):
+            self.current_turn_index = 0
+        self.consecutive_skips = 0
+        if len(self.player_ids) == 1 and not self.is_game_over:
+            self.winner_id = self.player_ids[0]
+            self.is_game_over = True
 
     def _next_turn(self):
         """Advances turn to the next player clockwise."""
@@ -92,14 +125,36 @@ class GameEngine:
         # Playing cards resets the consecutive skips counter
         self.consecutive_skips = 0
 
+        # If the previous player emptied their hand, the current player
+        # playing on instead of challenging accepts the claim, so the
+        # pending win is confirmed now (their own play still counts).
+        accepted_pending_winner = self.pending_winner_id
+        self.pending_winner_id = None
+
         self._next_turn()
 
-        return {
+        result = {
             "player_id": player_id,
             "card_count": len(submitted_cards),
             "claimed_rank": claimed_rank,
             "pile_count": len(self.pile)
         }
+
+        if accepted_pending_winner is not None:
+            self.winner_id = accepted_pending_winner
+            self.is_game_over = True
+            result["event"] = "game_won"
+            result["winner_id"] = accepted_pending_winner
+            return result
+
+        # Win detection (pending): this player just emptied their hand,
+        # but the next player may still call their bluff.
+        if len(self.hands[player_id]) == 0:
+            self.pending_winner_id = player_id
+            result["pending_win"] = True
+            result["pending_winner_id"] = player_id
+
+        return result
 
     def skip_turn(self, player_id: str) -> Dict:
         """Handles a player choosing to skip."""
@@ -109,6 +164,18 @@ class GameEngine:
             raise ValueError("It is not your turn.")
         if self.last_move is None:
             raise ValueError("Cannot skip the opening move of a round.")
+
+        # Pending win confirmed: the next player skipped instead of
+        # challenging the claim, so the player who emptied their hand wins.
+        if self.pending_winner_id is not None:
+            self.winner_id = self.pending_winner_id
+            self.pending_winner_id = None
+            self.is_game_over = True
+            return {
+                "event": "game_won",
+                "winner_id": self.winner_id,
+                "pile_burned": False
+            }
 
         self.consecutive_skips += 1
         num_players = len(self.player_ids)
@@ -180,6 +247,11 @@ class GameEngine:
         # Clear table pile for the next round
         self.pile.clear()
 
+        # The challenge resolves the pending win either way: a caught
+        # bluffer takes the pile (so is no longer empty), while a
+        # truth-teller keeps an empty hand and wins (checked below).
+        self.pending_winner_id = None
+
         # Check if the player who emptied their hand told the truth and won
         if len(self.hands[accused_id]) == 0:
             self.winner_id = accused_id
@@ -221,6 +293,7 @@ class GameEngine:
             "consecutive_skips": self.consecutive_skips,
             "is_game_over": self.is_game_over,
             "winner_id": self.winner_id,
+            "pending_winner_id": self.pending_winner_id,
             "last_action": {
                 "player_id": self.last_move.player_id,
                 "card_count": self.last_move.card_count,

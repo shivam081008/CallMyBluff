@@ -8,11 +8,12 @@ class WSClient {
         this.isExplicitClose = false;
     }
 
-    connect(roomCode, sessionToken, onMessage, onClose) {
+    connect(roomCode, sessionToken, onMessage, onClose, onOpen) {
         this.roomCode = roomCode;
         this.sessionToken = sessionToken;
         this.onMessageCallback = onMessage;
         this.onCloseCallback = onClose;
+        this.onOpenCallback = onOpen || null;
         this.isExplicitClose = false;
 
         const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
@@ -21,7 +22,10 @@ class WSClient {
         this.socket = new WebSocket(wsUrl);
 
         this.socket.onopen = () => {
-            console.log("[WS] Connected to PokerFace server.");
+            console.log("[WS] Connected to Call My Bluff server.");
+            if (this.onOpenCallback) {
+                this.onOpenCallback();
+            }
         };
 
         this.socket.onmessage = (event) => {
@@ -50,9 +54,13 @@ class WSClient {
     send(type, payload = {}) {
         if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
             console.error("[WS] Cannot send message: WebSocket is not open.");
-            return;
+            if (window.App && typeof window.App.showToast === "function") {
+                window.App.showToast("Not connected yet — please wait a moment and try again.", "error");
+            }
+            return false;
         }
         this.socket.send(JSON.stringify({ type, payload }));
+        return true;
     }
 
     disconnect() {

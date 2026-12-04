@@ -17,5 +17,7 @@ MAX_PLAYERS = 11
 MIN_DECKS = 1
 MAX_DECKS = 5
 
-# Cloudflare Tunnel binary name
-CLOUDFLARED_BIN = "cloudflared.exe"
+# Cloudflare Tunnel binary name (looked up on PATH first; see server/tunnel.py).
+# No binary is shipped with this repo — install cloudflared separately
+# if you want remote (internet) hosting. Local / LAN play needs none.
+CLOUDFLARED_BIN = "cloudflared"

@@ -10,7 +10,7 @@ from server.config import STATIC_DIR, CARDS_DIR
 from server.core.room import Room, generate_room_code
 from server.utils.logger import Logger
 
-app = FastAPI(title="PokerFace Backend")
+app = FastAPI(title="Call My Bluff Backend")
 
 # In-memory store for active rooms: room_code -> Room
 active_rooms: Dict[str, Room] = {}
@@ -134,67 +134,108 @@ async def websocket_endpoint(websocket: WebSocket, room_code: str, session_token
         "name": player.name
     })
 
+    async def send_error(message: str):
+        """Sends a per-player error without killing the socket."""
+        try:
+            await websocket.send_text(json.dumps({"type": "ERROR", "message": message}))
+        except Exception:
+            pass
+
     try:
         while True:
-            raw_data = await websocket.receive_text()
-            message = json.loads(raw_data)
-            msg_type = message.get("type")
-            payload = message.get("payload", {})
+            try:
+                raw_data = await websocket.receive_text()
+                message = json.loads(raw_data)
+                msg_type = message.get("type")
+                payload = message.get("payload", {})
 
-            # 1. Toggle Ready
-            if msg_type == "TOGGLE_READY":
-                is_ready = room.toggle_ready(session_token)
-                Logger.game(code, f"{player.name} ready status: {is_ready}")
-                await broadcast_room_state(code)
+                # Play / skip / bluff need a running game; without this
+                # the handler would crash on room.engine being None.
+                if msg_type in ("PLAY_CARDS", "SKIP_TURN", "CALL_BLUFF") and room.engine is None:
+                    raise ValueError("The game has not started yet.")
 
-            # 2. Host Adjusts Decks
-            elif msg_type == "SET_DECKS":
-                decks = int(payload.get("decks", 1))
-                room.set_decks(session_token, decks)
-                Logger.game(code, f"Deck count updated to {decks}")
-                await broadcast_room_state(code)
+                # 1. Toggle Ready
+                if msg_type == "TOGGLE_READY":
+                    is_ready = room.toggle_ready(session_token)
+                    Logger.game(code, f"{player.name} ready status: {is_ready}")
+                    await broadcast_room_state(code)
 
-            # 3. Host Starts Game
-            elif msg_type == "START_GAME":
-                room.start_game(session_token)
-                Logger.game(code, f"Match started! First turn: {room.engine.current_player_id}")
-                await broadcast_room_state(code, {"action": "game_started"})
+                # 2. Host Adjusts Decks
+                elif msg_type == "SET_DECKS":
+                    try:
+                        decks = int(payload.get("decks", 1))
+                    except (TypeError, ValueError):
+                        raise ValueError("Deck count must be a whole number between 1 and 5.")
+                    if not 1 <= decks <= 5:
+                        raise ValueError("Deck count must be between 1 and 5.")
+                    room.set_decks(session_token, decks)
+                    Logger.game(code, f"Deck count updated to {decks}")
+                    await broadcast_room_state(code)
 
-            # 4. Play Cards
-            elif msg_type == "PLAY_CARDS":
-                card_ids = payload.get("card_ids", [])
-                claimed_rank = payload.get("claimed_rank", "")
-                result = room.engine.play_cards(player.id, card_ids, claimed_rank)
-                Logger.game(code, f"{player.name} played {result['card_count']} cards claiming {claimed_rank}s")
-                await broadcast_room_state(code, {
-                    "action": "cards_played",
-                    "player_name": player.name,
-                    "count": result["card_count"],
-                    "claimed_rank": claimed_rank
-                })
+                # 3. Host Starts Game
+                elif msg_type == "START_GAME":
+                    room.start_game(session_token)
+                    Logger.game(code, f"Match started! First turn: {room.engine.current_player_id}")
+                    await broadcast_room_state(code, {"action": "game_started"})
 
-            # 5. Skip Turn
-            elif msg_type == "SKIP_TURN":
-                result = room.engine.skip_turn(player.id)
-                Logger.game(code, f"{player.name} skipped turn. Event: {result['event']}")
-                await broadcast_room_state(code, {
-                    "action": result["event"],
-                    "player_name": player.name,
-                    "details": result
-                })
+                # 4. Play Cards
+                elif msg_type == "PLAY_CARDS":
+                    card_ids = payload.get("card_ids", [])
+                    claimed_rank = payload.get("claimed_rank", "")
+                    result = room.engine.play_cards(player.id, card_ids, claimed_rank)
+                    Logger.game(code, f"{player.name} played {result['card_count']} cards claiming {claimed_rank}s")
+                    if result.get("event") == "game_won":
+                        # Playing on accepted the previous player's claim,
+                        # confirming their pending win.
+                        await broadcast_room_state(code, {
+                            "action": "game_won",
+                            "player_name": player.name,
+                            "details": result
+                        })
+                    else:
+                        await broadcast_room_state(code, {
+                            "action": "cards_played",
+                            "player_name": player.name,
+                            "count": result["card_count"],
+                            "claimed_rank": claimed_rank
+                        })
 
-            # 6. Call Bluff
-            elif msg_type == "CALL_BLUFF":
-                result = room.engine.call_bluff(player.id)
-                accused_player = room.get_player_by_id(result["accused_id"])
-                accused_name = accused_player.name if accused_player else "Unknown"
-                Logger.game(code, f"{player.name} called BLUFF on {accused_name}! Bluffing: {result['was_bluffing']}")
-                await broadcast_room_state(code, {
-                    "action": "bluff_called",
-                    "challenger_name": player.name,
-                    "accused_name": accused_name,
-                    "result": result
-                })
+                # 5. Skip Turn
+                elif msg_type == "SKIP_TURN":
+                    result = room.engine.skip_turn(player.id)
+                    Logger.game(code, f"{player.name} skipped turn. Event: {result['event']}")
+                    await broadcast_room_state(code, {
+                        "action": result["event"],
+                        "player_name": player.name,
+                        "details": result
+                    })
+
+                # 6. Call Bluff
+                elif msg_type == "CALL_BLUFF":
+                    result = room.engine.call_bluff(player.id)
+                    accused_player = room.get_player_by_id(result["accused_id"])
+                    accused_name = accused_player.name if accused_player else "Unknown"
+                    Logger.game(code, f"{player.name} called BLUFF on {accused_name}! Bluffing: {result['was_bluffing']}")
+                    # Forward the engine's real event ("bluff_resolved" or
+                    # "game_won"). Previously this was hard-coded to
+                    # "bluff_called", so a win on a bluff challenge never
+                    # reached the frontend as a win.
+                    await broadcast_room_state(code, {
+                        "action": result["event"],
+                        "challenger_name": player.name,
+                        "accused_name": accused_name,
+                        "result": result,
+                        "details": result
+                    })
+
+            except WebSocketDisconnect:
+                raise
+            except (ValueError, PermissionError) as e:
+                Logger.warn(f"Rejected message from {player.name} in Room {code}: {e}")
+                await send_error(str(e) or "That move is not allowed.")
+            except Exception as e:
+                Logger.error(f"Error handling message from {player.name} in Room {code}: {e}")
+                await send_error("Something went wrong with that move. Please try again.")
 
     except WebSocketDisconnect:
         Logger.warn(f"WebSocket disconnected: {player.name} (Room {code})")
@@ -219,10 +260,18 @@ async def websocket_endpoint(websocket: WebSocket, room_code: str, session_token
             active_rooms.pop(code, None)
             room_connections.pop(code, None)
         else:
-            await broadcast_room_state(code, {
-                "action": "player_left",
-                "name": player.name
-            })
+            # A non-host disconnect may have ended the game (last player
+            # standing wins in the engine) - tell the table it is over.
+            if room.status == "playing" and room.engine is not None and room.engine.is_game_over:
+                await broadcast_room_state(code, {
+                    "action": "game_won",
+                    "details": {"winner_id": room.engine.winner_id}
+                })
+            else:
+                await broadcast_room_state(code, {
+                    "action": "player_left",
+                    "name": player.name
+                })
 
 
 # Mount static assets and frontend entry point

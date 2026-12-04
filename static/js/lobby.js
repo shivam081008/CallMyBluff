@@ -1,5 +1,5 @@
 const LobbyController = {
-    avatarColors: ["#00f2fe", "#7928ca", "#ff0080", "#ffb703", "#00df8f", "#ff3366", "#4361ee"],
+    avatarColors: ["#D4A017", "#177A4C", "#B3541E", "#2F6FB2", "#7A4A9E", "#C0392B", "#0F766E"],
 
     init() {
         this.grid = document.getElementById("player-slots-grid");

@@ -24,7 +24,7 @@ def get_local_lan_ip() -> str:
 
 def print_banner(lan_url: str, public_url: str = None):
     print("\n" + "=" * 60)
-    print("      POKERFACE — MULTIPLAYER BLUFF CARD GAME")
+    print("      CALL MY BLUFF — MULTIPLAYER BLUFF CARD GAME")
     print("=" * 60)
     print(f"  • Local Host URL    : http://localhost:{SERVER_PORT}")
     print(f"  • Same Wi-Fi (LAN)  : {lan_url}")
@@ -94,7 +94,7 @@ def main():
     finally:
         if tunnel:
             tunnel.stop()
-        Logger.success("PokerFace server stopped. Goodbye!")
+        Logger.success("Call My Bluff server stopped. Goodbye!")
 
 
 if __name__ == "__main__":

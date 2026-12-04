@@ -2,6 +2,7 @@ const App = {
     currentRoomCode: null,
     sessionToken: null,
     latestState: null,
+    reconnectAttempts: 0,
 
     init() {
         this.viewEntry = document.getElementById("view-entry");
@@ -124,14 +125,31 @@ const App = {
             this.currentRoomCode,
             this.sessionToken,
             (msg) => this.handleServerMessage(msg),
-            () => {
-                this.showToast("Disconnected from game server.", "error");
-                setTimeout(() => window.location.href = "/", 2000);
-            }
+            () => this.handleWsClose(),
+            () => { this.reconnectAttempts = 0; }
         );
     },
 
+    handleWsClose() {
+        // One reconnect attempt with the same room code + session token
+        // before giving up and sending the player back to the entry screen.
+        if (this.reconnectAttempts < 1 && this.currentRoomCode && this.sessionToken) {
+            this.reconnectAttempts += 1;
+            this.showToast("Connection lost — reconnecting…", "warn");
+            setTimeout(() => this.connectWebSocket(), 1500);
+            return;
+        }
+        this.showToast("Disconnected from game server.", "error");
+        setTimeout(() => window.location.href = "/", 2000);
+    },
+
     handleServerMessage(msg) {
+        if (msg.type === "ERROR") {
+            // Server rejected a move (out of turn, bad input, ...).
+            // The socket stays alive — just tell the player what happened.
+            this.showToast(msg.message || "That move was not allowed.", "error");
+            return;
+        }
         if (msg.type === "STATE_UPDATE") {
             this.latestState = msg.data;
             const status = this.latestState.status;
@@ -142,12 +160,25 @@ const App = {
             } else if (status === "playing") {
                 this.switchView("table");
 
-                // Check if this update corresponds to a bluff challenge
-                if (msg.event && msg.event.action === "bluff_called") {
+                const action = msg.event && msg.event.action;
+                const isBluffReveal = action === "bluff_called" || action === "bluff_resolved";
+                // A win on a bluff challenge still shows the card reveal
+                // first, then the win. (The server now forwards the real
+                // event instead of hard-coding "bluff_called".)
+                const isBluffWin = action === "game_won" && msg.event.result && msg.event.result.revealed_cards;
+
+                if (isBluffReveal) {
                     this.processGameEvent(msg.event);
                     // Trigger the 5-second countdown reveal, then render the new round state
                     TableController.showBluffReveal(msg.event, () => {
                         TableController.render(this.latestState);
+                    });
+                } else if (isBluffWin) {
+                    // Log the bluff outcome, show the reveal, then the win.
+                    this.processGameEvent({ ...msg.event, action: "bluff_resolved" });
+                    TableController.showBluffReveal(msg.event, () => {
+                        TableController.render(this.latestState);
+                        this.processGameEvent(msg.event);
                     });
                 } else {
                     TableController.render(this.latestState);
@@ -174,7 +205,10 @@ const App = {
         } else if (event.action === "everyone_skipped") {
             TableController.appendLog(`<span style="color: #ffb703;">Everyone skipped! The central pile was burned completely.</span>`);
             this.showToast("Central pile burned! New round.", "warn");
-        } else if (event.action === "bluff_called") {
+        } else if (event.action === "player_left") {
+            TableController.appendLog(`<b>${event.name}</b> left the table.`);
+            this.showToast(`${event.name} left the table.`, "warn");
+        } else if (event.action === "bluff_called" || event.action === "bluff_resolved") {
             const res = event.result;
             const outcome = res.was_bluffing 
                 ? `<span style="color: var(--danger-red);">BLUFF CAUGHT!</span> <b>${event.accused_name}</b> was lying and picked up ${res.cards_taken} cards.`
@@ -182,12 +216,17 @@ const App = {
 
             TableController.appendLog(outcome);
         } else if (event.action === "game_won") {
-            const winner = this.latestState.players.find(p => p.id === event.details.winner_id);
+            const winnerId = (event.details && event.details.winner_id) || (event.result && event.result.winner_id);
+            const winner = this.latestState.players.find(p => p.id === winnerId);
             const winnerName = winner ? winner.name : "A player";
             alert(`🎉 VICTORY! ${winnerName} has won the match by getting rid of all cards!`);
             window.location.href = "/";
         }
     }
 };
+
+// Exposed so websocket.js can show a toast when a send fails because
+// the socket is not open yet.
+window.App = App;
 
 document.addEventListener("DOMContentLoaded", () => App.init());

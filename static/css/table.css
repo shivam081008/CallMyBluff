@@ -1,10 +1,14 @@
+/* Call My Bluff — game table. Green felt oval with a wooden rail and
+   gold trim, gold claim banner, gold turn pill, fanned hand.
+   Palette is defined in main.css. All selectors match the original
+   table so no JS/HTML ids or classes had to change. */
 #view-table {
     display: flex;
     flex-direction: column;
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
-    background: radial-gradient(circle at center, #181928 0%, #09090f 90%);
+    background: radial-gradient(circle at 50% 28%, #14532D 0%, #07130D 78%);
 }
 
 .table-header {
@@ -12,9 +16,9 @@
     justify-content: space-between;
     align-items: center;
     padding: clamp(8px, 2vh, 14px) clamp(12px, 3vw, 24px);
-    background: rgba(18, 18, 26, 0.75);
+    background: rgba(16, 35, 26, 0.85);
     backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--panel-border);
+    border-bottom: 2px solid var(--gold-deep);
     flex-shrink: 0;
 }
 
@@ -26,8 +30,9 @@
 
 .table-brand h2 {
     font-size: clamp(1rem, 3vw, 1.25rem);
-    font-weight: 800;
-    color: var(--accent-teal);
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    color: var(--gold-light);
 }
 
 .table-top-actions {
@@ -35,7 +40,7 @@
     gap: 8px;
 }
 
-/* Arena & Radial Table */
+/* Arena & Radial Table — the wooden rail is the oval behind the felt */
 .table-arena {
     flex: 1;
     display: grid;
@@ -53,14 +58,28 @@
     justify-content: center;
 }
 
-/* Central Felt Area */
-.table-center {
-    width: clamp(200px, 36vw, 300px);
-    height: clamp(200px, 36vw, 300px);
+.radial-table::before {
+    content: "";
+    position: absolute;
+    width: min(94%, 860px);
+    height: min(92%, 560px);
     border-radius: 50%;
-    background: rgba(14, 15, 23, 0.9);
-    border: 2px solid #28283e;
-    box-shadow: 0 0 40px rgba(0,0,0,0.8), inset 0 0 24px rgba(0,0,0,0.5);
+    background:
+        radial-gradient(ellipse at 50% 32%, #1E8A58 0%, #0F5132 55%, #0A2E22 100%);
+    border: 12px solid var(--wood);
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), inset 0 0 60px rgba(0, 0, 0, 0.35);
+}
+
+/* Central Felt Area — gold-trimmed circle on the felt */
+.table-center {
+    width: clamp(210px, 38vw, 310px);
+    height: clamp(210px, 38vw, 310px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, #1E8A58 0%, #0F5132 65%, #0A2E22 100%);
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 0 6px var(--wood), 0 0 40px rgba(0,0,0,0.8), inset 0 0 24px rgba(0,0,0,0.5);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -70,18 +89,27 @@
     z-index: 5;
 }
 
+.claim-banner {
+    background: rgba(7, 19, 13, 0.55);
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 8px 16px 10px;
+}
+
 .claim-banner .label {
-    font-size: clamp(0.55rem, 1.5vw, 0.65rem);
+    font-size: clamp(0.6rem, 1.6vw, 0.7rem);
     font-weight: 800;
-    letter-spacing: 1px;
-    color: var(--text-muted);
+    letter-spacing: 2px;
+    color: var(--gold-light);
 }
 
 #current-rank-display {
-    font-size: clamp(1.1rem, 3vw, 1.4rem);
-    font-weight: 800;
-    color: var(--accent-teal);
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    font-weight: 900;
+    color: var(--gold-light);
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
     margin-top: 2px;
+    line-height: 1.1;
 }
 
 .central-pile-wrapper {
@@ -113,9 +141,9 @@
 .pile-count-badge {
     position: absolute;
     bottom: -8px;
-    background: #000;
-    border: 1px solid var(--accent-teal);
-    color: var(--accent-teal);
+    background: var(--ink);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
     font-size: clamp(0.65rem, 1.8vw, 0.75rem);
     font-weight: 800;
     padding: 2px 8px;
@@ -125,7 +153,7 @@
 
 .last-move-announcement {
     font-size: clamp(0.7rem, 1.8vw, 0.8rem);
-    color: #b0b0c2;
+    color: var(--cream-dim);
     min-height: 18px;
     max-width: 90%;
     white-space: nowrap;
@@ -146,7 +174,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background: rgba(18, 18, 26, 0.92);
+    background: rgba(16, 35, 26, 0.95);
     border: 1px solid var(--panel-border);
     padding: 6px 10px;
     border-radius: 24px;
@@ -157,8 +185,8 @@
 }
 
 .seat.active-turn {
-    border-color: var(--accent-teal);
-    box-shadow: 0 0 16px var(--accent-teal-glow);
+    border-color: var(--gold);
+    box-shadow: 0 0 16px var(--accent-gold-glow), 0 0 0 2px rgba(212, 160, 23, 0.45);
 }
 
 .seat-avatar {
@@ -166,6 +194,7 @@
     height: clamp(28px, 6vw, 36px);
     border-radius: 50%;
     background: #252538;
+    border: 2px solid var(--gold-deep);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -175,6 +204,10 @@
     flex-shrink: 0;
 }
 
+.seat.active-turn .seat-avatar {
+    border-color: var(--gold-light);
+}
+
 .seat-meta {
     overflow: hidden;
 }
@@ -182,6 +215,7 @@
 .seat-meta .name {
     font-size: clamp(0.7rem, 1.8vw, 0.8rem);
     font-weight: 700;
+    color: var(--cream);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -189,13 +223,13 @@
 
 .seat-meta .card-badge {
     font-size: 0.65rem;
-    color: var(--accent-teal);
+    color: var(--gold-light);
     font-weight: 600;
 }
 
 /* Activity Log Drawer */
 .activity-log-drawer {
-    background: rgba(14, 14, 20, 0.96);
+    background: rgba(16, 35, 26, 0.96);
     border-left: 1px solid var(--panel-border);
     display: flex;
     flex-direction: column;
@@ -208,7 +242,7 @@
     font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 1px;
-    color: var(--text-muted);
+    color: var(--gold-light);
     border-bottom: 1px solid var(--panel-border);
     text-transform: uppercase;
     display: flex;
@@ -227,20 +261,20 @@
 
 .log-item {
     font-size: 0.75rem;
-    color: #a4a4ba;
+    color: #C9D6CB;
     line-height: 1.35;
     padding-bottom: 6px;
     border-bottom: 1px solid rgba(255,255,255,0.04);
 }
 
 .log-item b {
-    color: var(--text-white);
+    color: var(--cream);
 }
 
 /* Player Bottom Dock */
 .player-bottom-dock {
-    background: rgba(14, 14, 20, 0.98);
-    border-top: 1px solid var(--panel-border);
+    background: rgba(16, 35, 26, 0.98);
+    border-top: 2px solid var(--gold-deep);
     padding: 10px clamp(12px, 3vw, 24px) 14px;
     display: flex;
     flex-direction: column;
@@ -262,20 +296,49 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+}
+
+/* Your-turn state: solid gold pill, dark text, gentle pulse. */
+.dock-turn-indicator.my-turn {
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    border-color: var(--gold-deep);
+    animation: turnPulse 1.6s ease-in-out infinite;
+}
+
+.dock-turn-indicator.my-turn #turn-status-text {
+    color: var(--ink);
+}
+
+.dock-turn-indicator.my-turn .selection-counter {
+    color: var(--ink);
+    background: rgba(20, 35, 27, 0.15);
+}
+
+@keyframes turnPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(212, 160, 23, 0.45); }
+    50% { box-shadow: 0 0 0 7px rgba(212, 160, 23, 0); }
 }
 
 #turn-status-text {
     font-size: clamp(0.8rem, 2vw, 0.95rem);
     font-weight: 700;
+    color: var(--cream);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
+#turn-status-text.my-turn {
+    color: var(--ink);
+}
+
 .selection-counter {
     font-size: 0.75rem;
-    color: var(--accent-teal);
-    background: rgba(0, 242, 254, 0.1);
+    color: var(--gold-light);
+    background: rgba(212, 160, 23, 0.12);
     padding: 3px 8px;
     border-radius: 8px;
     font-weight: 600;
@@ -293,14 +356,16 @@
     font-size: clamp(0.75rem, 2vw, 0.9rem);
 }
 
-/* Card Hand Fan with Responsive Touch Scrolling */
+/* Card Hand Fan with Responsive Touch Scrolling.
+   Each card gets --fan-rot from table.js and fans out from the bottom
+   centre; hover lifts and straightens it, selected lifts it higher. */
 .player-hand-container {
     display: flex;
     justify-content: flex-start;
     align-items: flex-end;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 16px 8px 4px;
+    padding: 22px 8px 4px;
     min-height: clamp(100px, 16vh, 140px);
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
@@ -319,9 +384,11 @@
     background-size: cover;
     background-position: center;
     cursor: pointer;
-    transition: transform 0.16s ease;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    transform: rotate(var(--fan-rot, 0deg));
+    transform-origin: 50% 110%;
     margin-left: clamp(-34px, -5vw, -24px);
-    box-shadow: -3px 0 10px rgba(0,0,0,0.6);
+    box-shadow: -3px 0 10px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.12);
     flex-shrink: 0;
 }
 
@@ -330,14 +397,15 @@
 }
 
 .hand-card:hover {
-    transform: translateY(-14px);
+    transform: rotate(var(--fan-rot, 0deg)) translateY(-20px) scale(1.07);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.65), 0 0 0 2px rgba(212, 160, 23, 0.55);
     z-index: 50 !important;
 }
 
 .hand-card.selected {
-    transform: translateY(-22px);
-    border: 2px solid var(--accent-teal);
-    box-shadow: 0 0 14px var(--accent-teal-glow);
+    transform: rotate(var(--fan-rot, 0deg)) translateY(-28px);
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 14px var(--accent-gold-glow);
     z-index: 100 !important;
 }
 
@@ -348,7 +416,7 @@
     left: 50%;
     transform: translateX(-50%);
     background: var(--panel-dark);
-    border: 1px solid var(--accent-teal);
+    border: 2px solid var(--gold);
     box-shadow: 0 -10px 30px rgba(0,0,0,0.8);
     border-radius: 16px;
     padding: 14px;
@@ -359,7 +427,7 @@
 
 .rank-picker-modal h4 {
     font-size: 0.8rem;
-    color: var(--text-white);
+    color: var(--cream);
     margin-bottom: 10px;
     text-align: center;
 }
@@ -372,10 +440,10 @@
 
 .rank-btn {
     padding: 8px 0;
-    background: #1c1c2a;
+    background: #14301F;
     border: 1px solid var(--panel-border);
     border-radius: 6px;
-    color: #fff;
+    color: var(--cream);
     font-weight: 700;
     font-size: 0.8rem;
     cursor: pointer;
@@ -383,8 +451,9 @@
 }
 
 .rank-btn:hover {
-    background: var(--accent-teal);
-    color: #000;
+    background: var(--gold);
+    color: var(--ink);
+    border-color: var(--gold-deep);
 }
 
 /* 5-Second Reveal Overlay */
@@ -394,7 +463,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(5, 5, 10, 0.92);
+    background: rgba(7, 19, 13, 0.92);
     backdrop-filter: blur(6px);
     display: flex;
     align-items: center;
@@ -404,8 +473,8 @@
 }
 
 .reveal-card-modal {
-    background: #13141f;
-    border: 2px solid var(--panel-border);
+    background: #10231A;
+    border: 2px solid var(--gold);
     border-radius: 20px;
     padding: clamp(20px, 4vw, 32px);
     display: flex;
@@ -424,7 +493,7 @@
 }
 
 .reveal-verdict-title.caught {
-    color: var(--danger-red);
+    color: #E74C3C;
 }
 
 .reveal-verdict-title.truth {
@@ -432,7 +501,7 @@
 }
 
 .reveal-verdict-desc {
-    color: #b0b0c8;
+    color: var(--cream-dim);
     font-size: clamp(0.8rem, 2vw, 0.9rem);
     margin-bottom: 16px;
 }
@@ -455,7 +524,7 @@
     background-size: cover;
     background-position: center;
     box-shadow: 0 6px 16px rgba(0,0,0,0.7);
-    border: 2px solid #fff;
+    border: 2px solid var(--cream);
 }
 
 .countdown-wrapper {
@@ -472,7 +541,7 @@
 .countdown-number {
     font-size: clamp(2rem, 5vw, 2.6rem);
     font-weight: 900;
-    color: var(--accent-teal);
+    color: var(--gold-light);
     line-height: 1;
 }
 
@@ -489,9 +558,9 @@
         left: 0;
         width: 100%;
         height: 55%;
-        background: rgba(14, 14, 20, 0.98);
+        background: rgba(16, 35, 26, 0.98);
         border-left: none;
-        border-top: 2px solid var(--panel-border);
+        border-top: 2px solid var(--gold-deep);
         z-index: 400;
         transform: translateY(105%);
         box-shadow: 0 -10px 30px rgba(0,0,0,0.8);
@@ -499,5 +568,10 @@
 
     .activity-log-drawer.open {
         transform: translateY(0);
+    }
+
+    .radial-table::before {
+        width: 96%;
+        height: 88%;
     }
 }

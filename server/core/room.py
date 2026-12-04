@@ -97,6 +97,12 @@ class Room:
             del self.players[session_token]
         else:
             player.is_connected = False
+            # A disconnected player must not stall the turn rotation:
+            # drop them from the engine so play passes to the next seat.
+            # Their cards leave the game with them. The room stays open
+            # for a non-host disconnect (only the host closing ends it).
+            if self.engine is not None:
+                self.engine.remove_player(player.id)
 
         return False
 

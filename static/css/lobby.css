@@ -1,3 +1,5 @@
+/* Call My Bluff — lobby. Cream player tiles on a dark felt room,
+   gold room-code widget, gold READY state. Palette is defined in main.css. */
 #view-lobby {
     padding: clamp(16px, 3vw, 36px);
     max-width: 1300px;
@@ -24,6 +26,7 @@
     font-size: clamp(1.4rem, 4vw, 2.2rem);
     font-weight: 800;
     margin-bottom: 6px;
+    color: var(--cream);
 }
 
 .lobby-badges {
@@ -40,7 +43,7 @@
 
 .room-code-widget {
     background: var(--panel-dark);
-    border: 1px solid var(--panel-border);
+    border: 2px solid var(--gold);
     padding: 10px 16px;
     border-radius: 14px;
     text-align: right;
@@ -50,7 +53,7 @@
 .widget-label {
     display: block;
     font-size: 0.65rem;
-    color: var(--text-muted);
+    color: var(--gold-light);
     font-weight: 700;
     letter-spacing: 1px;
     margin-bottom: 2px;
@@ -66,7 +69,7 @@
     font-size: clamp(1.1rem, 3vw, 1.4rem);
     font-weight: 800;
     letter-spacing: 2px;
-    color: var(--text-white);
+    color: var(--gold-light);
 }
 
 .lobby-body {
@@ -75,7 +78,7 @@
     gap: 24px;
 }
 
-/* Adaptive Player Grid */
+/* Adaptive Player Grid — cream tiles like cards on the felt */
 .player-slots-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
@@ -84,8 +87,8 @@
 }
 
 .player-card-tile {
-    background: #14141e;
-    border: 1px solid var(--panel-border);
+    background: var(--cream);
+    border: 2px solid var(--gold-deep);
     border-radius: 18px;
     padding: 16px 10px;
     display: flex;
@@ -93,19 +96,27 @@
     align-items: center;
     text-align: center;
     position: relative;
-    transition: transform 0.2s, border-color 0.2s;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.player-card-tile:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(212, 160, 23, 0.35);
 }
 
 .player-card-tile.empty {
     border-style: dashed;
-    border-color: #1f1f2e;
-    background: transparent;
+    border-color: var(--panel-border);
+    background: rgba(16, 35, 26, 0.6);
     justify-content: center;
     min-height: 130px;
+    box-shadow: none;
 }
 
 .player-card-tile.empty span {
-    color: #434358;
+    color: var(--text-muted);
     font-weight: 600;
     font-size: 0.85rem;
 }
@@ -113,7 +124,8 @@
 .player-avatar-box {
     width: clamp(52px, 8vw, 64px);
     height: clamp(52px, 8vw, 64px);
-    border-radius: 16px;
+    border-radius: 50%;
+    border: 3px solid var(--gold);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -130,7 +142,7 @@
     height: 12px;
     border-radius: 50%;
     background: var(--success-green);
-    border: 2px solid #14141e;
+    border: 2px solid var(--cream);
     position: absolute;
     bottom: -2px;
     right: -2px;
@@ -141,12 +153,13 @@
     top: -10px;
     width: 18px;
     height: 18px;
-    fill: #ffb703;
+    fill: #D4A017;
 }
 
 .player-tile-name {
     font-weight: 700;
     font-size: 0.85rem;
+    color: var(--ink);
     margin-bottom: 4px;
     white-space: nowrap;
     overflow: hidden;
@@ -158,11 +171,11 @@
     font-size: 0.65rem;
     font-weight: 800;
     letter-spacing: 0.5px;
-    color: var(--text-muted);
+    color: #6B7A70;
 }
 
 .player-tile-status.ready {
-    color: var(--success-green);
+    color: #177A4C;
 }
 
 /* Sidebar */
@@ -182,13 +195,13 @@
 .rules-card h3 {
     font-size: 0.75rem;
     letter-spacing: 1px;
-    color: var(--text-muted);
+    color: var(--gold-light);
     margin-bottom: 8px;
 }
 
 .rules-card p {
     font-size: 0.8rem;
-    color: #b0b0c2;
+    color: var(--cream-dim);
     line-height: 1.4;
     margin-bottom: 16px;
 }
@@ -205,29 +218,34 @@
 .deck-select {
     width: 100%;
     padding: 8px 12px;
-    background: #0d0d14;
+    background: #07130D;
     border: 1px solid var(--panel-border);
     border-radius: 10px;
-    color: #fff;
+    color: var(--cream);
     font-size: 0.85rem;
     outline: none;
     margin-bottom: 6px;
 }
 
+.deck-select:focus {
+    border-color: var(--gold);
+}
+
 .deck-stats {
     font-size: 0.75rem;
-    color: var(--accent-teal);
+    color: var(--gold-light);
     font-weight: 600;
 }
 
 .lobby-status-card {
     text-align: center;
+    border-color: var(--gold-deep);
 }
 
 .ready-counter {
     font-size: 2.4rem;
     font-weight: 900;
-    color: var(--success-green);
+    color: var(--gold-light);
     line-height: 1;
     margin-bottom: 4px;
 }
