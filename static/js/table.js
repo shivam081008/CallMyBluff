@@ -3,6 +3,12 @@ const TableController = {
     RANKS: ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"],
     isRevealActive: false,
     revealInterval: null,
+    // Display-sized copies (360x504) of the original 2250x3150 card art in
+    // static/assets/cards/ (kept untouched). The originals decode to ~28 MB
+    // of bitmap each, so a 26-card hand stalled weak PCs; the small copies
+    // are ~0.7 MB decoded and load ~30x faster with identical art.
+    CARD_IMG_DIR: "/static/assets/cards-sm",
+    _handIdsKey: null,
 
     init() {
         this.roomCodeBadge = document.getElementById("table-room-code-badge");
@@ -41,6 +47,10 @@ const TableController = {
 
         this.buildRankPicker();
         this.bindEvents();
+
+        // Refit the hand fan when the window changes size, so the whole
+        // hand stays visible with no sideways scrolling.
+        window.addEventListener("resize", () => this.fitHand());
     },
 
     buildRankPicker() {
@@ -151,7 +161,7 @@ const TableController = {
         revealedCards.forEach(card => {
             const cardEl = document.createElement("div");
             cardEl.className = "revealed-card-item";
-            cardEl.style.backgroundImage = `url('/static/assets/cards/${card.image}')`;
+            cardEl.style.backgroundImage = `url('${this.CARD_IMG_DIR}/${card.image}')`;
             this.revealCardsContainer.appendChild(cardEl);
         });
 
@@ -192,7 +202,7 @@ const TableController = {
         for (let i = 0; i < visiblePileCards; i++) {
             const card = document.createElement("div");
             card.className = "pile-back-card";
-            card.style.backgroundImage = `url('/static/assets/cards/card_back.png')`;
+            card.style.backgroundImage = `url('${this.CARD_IMG_DIR}/card_back.png')`;
             card.style.transform = `translate(${i * 2 - 4}px, ${-i * 2}px) rotate(${(i % 2 === 0 ? 1 : -1) * (i * 3)}deg)`;
             this.pileStack.appendChild(card);
         }
@@ -253,8 +263,6 @@ const TableController = {
     },
 
     renderHand(cards) {
-        this.handContainer.innerHTML = "";
-
         const currentHandIds = new Set(cards.map(c => c.id));
         for (let cid of this.selectedCardIds) {
             if (!currentHandIds.has(cid)) {
@@ -263,30 +271,70 @@ const TableController = {
         }
         this.updateSelectionCounter();
 
-        cards.forEach((card, idx) => {
-            const cardEl = document.createElement("div");
-            cardEl.className = `hand-card ${this.selectedCardIds.has(card.id) ? 'selected' : ''}`;
-            cardEl.style.backgroundImage = `url('/static/assets/cards/${card.image}')`;
-            cardEl.style.zIndex = idx + 1;
+        // Rebuild the hand only when the cards in it actually change.
+        // render() runs on every server message, and rebuilding 26 cards
+        // each time re-decoded the giant images and stuttered the fan.
+        const idsKey = cards.map(c => c.id).join(",");
+        if (this._handIdsKey !== idsKey) {
+            this._handIdsKey = idsKey;
+            this.handContainer.innerHTML = "";
+
             // Fan the hand out from the bottom centre: edge cards tilt
-            // outwards, middle cards stay upright (see table.css).
+            // outwards, middle cards stay upright (see table.css). Cap the
+            // total spread at ~48 degrees so a big hand does not splay
+            // the edge cards flat.
             const mid = (cards.length - 1) / 2;
-            cardEl.style.setProperty("--fan-rot", `${((idx - mid) * 3).toFixed(1)}deg`);
+            const rotStep = cards.length > 1 ? Math.min(3, 48 / (cards.length - 1)) : 0;
 
-            cardEl.addEventListener("click", () => {
-                if (this.isRevealActive) return;
-                if (this.selectedCardIds.has(card.id)) {
-                    this.selectedCardIds.delete(card.id);
-                    cardEl.classList.remove("selected");
-                } else {
-                    this.selectedCardIds.add(card.id);
-                    cardEl.classList.add("selected");
-                }
-                this.updateSelectionCounter();
+            cards.forEach((card, idx) => {
+                const cardEl = document.createElement("div");
+                cardEl.className = "hand-card";
+                cardEl.dataset.cardId = card.id;
+                cardEl.style.backgroundImage = `url('${this.CARD_IMG_DIR}/${card.image}')`;
+                cardEl.style.zIndex = idx + 1;
+                cardEl.style.setProperty("--fan-rot", `${((idx - mid) * rotStep).toFixed(1)}deg`);
+
+                cardEl.addEventListener("click", () => {
+                    if (this.isRevealActive) return;
+                    if (this.selectedCardIds.has(card.id)) {
+                        this.selectedCardIds.delete(card.id);
+                        cardEl.classList.remove("selected");
+                    } else {
+                        this.selectedCardIds.add(card.id);
+                        cardEl.classList.add("selected");
+                    }
+                    this.updateSelectionCounter();
+                });
+
+                this.handContainer.appendChild(cardEl);
             });
+        }
 
-            this.handContainer.appendChild(cardEl);
-        });
+        // Selection state in place, no rebuild.
+        for (const el of this.handContainer.children) {
+            el.classList.toggle("selected", this.selectedCardIds.has(el.dataset.cardId));
+        }
+
+        this.fitHand();
+    },
+
+    // Shrink the fan's overlap until the whole hand fits the container,
+    // so every card is visible with no sideways scrolling. Falls back to
+    // the CSS overlap when the hand is small enough already.
+    fitHand() {
+        const container = this.handContainer;
+        const n = container.children.length;
+        if (!n) return;
+        const cardW = container.children[0].offsetWidth || 80;
+        // Side room for the tilted edge cards: a card rotated ~24 degrees
+        // spills ~46px past its layout box at the top corner, each side,
+        // plus the container padding.
+        const avail = container.clientWidth - 16 - 100;
+        if (avail <= cardW) return;
+        const fitPitch = (avail - cardW) / Math.max(1, n - 1);
+        const defaultPitch = cardW - 34;
+        const pitch = Math.min(defaultPitch, Math.max(16, fitPitch));
+        container.style.setProperty("--fan-step", `${Math.round(pitch - cardW)}px`);
     },
 
     appendLog(text) {
