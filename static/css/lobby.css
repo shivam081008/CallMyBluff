@@ -1,0 +1,267 @@
+#view-lobby {
+    padding: clamp(16px, 3vw, 36px);
+    max-width: 1300px;
+    margin: 0 auto;
+    overflow-y: auto;
+    height: 100%;
+}
+
+.lobby-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.lobby-header-info {
+    flex: 1;
+    min-width: 220px;
+}
+
+#lobby-room-title {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.lobby-badges {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.badge-subtext {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.room-code-widget {
+    background: var(--panel-dark);
+    border: 1px solid var(--panel-border);
+    padding: 10px 16px;
+    border-radius: 14px;
+    text-align: right;
+    box-shadow: var(--card-shadow);
+}
+
+.widget-label {
+    display: block;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+}
+
+.code-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.code-text {
+    font-size: clamp(1.1rem, 3vw, 1.4rem);
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--text-white);
+}
+
+.lobby-body {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+}
+
+/* Adaptive Player Grid */
+.player-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 14px;
+    align-content: start;
+}
+
+.player-card-tile {
+    background: #14141e;
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    padding: 16px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.player-card-tile.empty {
+    border-style: dashed;
+    border-color: #1f1f2e;
+    background: transparent;
+    justify-content: center;
+    min-height: 130px;
+}
+
+.player-card-tile.empty span {
+    color: #434358;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.player-avatar-box {
+    width: clamp(52px, 8vw, 64px);
+    height: clamp(52px, 8vw, 64px);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.2rem, 3vw, 1.4rem);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 10px;
+    position: relative;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+}
+
+.online-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--success-green);
+    border: 2px solid #14141e;
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+}
+
+.crown-icon {
+    position: absolute;
+    top: -10px;
+    width: 18px;
+    height: 18px;
+    fill: #ffb703;
+}
+
+.player-tile-name {
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.player-tile-status {
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+.player-tile-status.ready {
+    color: var(--success-green);
+}
+
+/* Sidebar */
+.lobby-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.rules-card, .lobby-status-card {
+    background: var(--panel-dark);
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    padding: 20px;
+}
+
+.rules-card h3 {
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.rules-card p {
+    font-size: 0.8rem;
+    color: #b0b0c2;
+    line-height: 1.4;
+    margin-bottom: 16px;
+}
+
+.deck-config label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
+
+.deck-select {
+    width: 100%;
+    padding: 8px 12px;
+    background: #0d0d14;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 0.85rem;
+    outline: none;
+    margin-bottom: 6px;
+}
+
+.deck-stats {
+    font-size: 0.75rem;
+    color: var(--accent-teal);
+    font-weight: 600;
+}
+
+.lobby-status-card {
+    text-align: center;
+}
+
+.ready-counter {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--success-green);
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.ready-subtext {
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+}
+
+.start-hint {
+    margin-top: 10px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+/* Mobile & Tablet Breakpoints */
+@media (max-width: 900px) {
+    .lobby-body {
+        grid-template-columns: 1fr;
+    }
+
+    .lobby-sidebar {
+        order: -1;
+    }
+
+    .player-slots-grid {
+        grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+        gap: 10px;
+    }
+
+    .player-card-tile {
+        padding: 12px 6px;
+    }
+}

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>PokerFace — Bluff Multiplayer</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/lobby.css">
+    <link rel="stylesheet" href="/static/css/table.css">
+</head>
+<body>
+
+    <!-- Notification Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- VIEW 1: HOME / ENTRY SCREEN -->
+    <main id="view-entry" class="view active">
+        <div class="entry-card">
+            <h1 class="logo-title">PokerFace</h1>
+            <p class="tagline">The Real-Time Multiplayer Bluff Card Game</p>
+
+            <div class="input-group">
+                <label for="player-name-input">Your Display Name</label>
+                <input type="text" id="player-name-input" placeholder="e.g. Maverick" maxlength="15" autocomplete="off">
+            </div>
+
+            <div class="entry-actions">
+                <button id="btn-create-room" class="btn btn-primary">Create New Room</button>
+                <div class="divider"><span>OR</span></div>
+                <div class="join-box">
+                    <input type="text" id="join-room-code" placeholder="Code" maxlength="6" uppercase autocomplete="off">
+                    <button id="btn-join-room" class="btn btn-secondary">Join Room</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- VIEW 2: LOBBY SCREEN -->
+    <main id="view-lobby" class="view">
+        <header class="lobby-header">
+            <div class="lobby-header-info">
+                <h1 id="lobby-room-title">Host's Room</h1>
+                <div class="lobby-badges">
+                    <span class="badge badge-purple">Private</span>
+                    <span id="lobby-player-count-badge" class="badge-subtext">• 0/11 Players</span>
+                </div>
+            </div>
+
+            <div class="room-code-widget">
+                <span class="widget-label">ROOM CODE</span>
+                <div class="code-row">
+                    <span id="lobby-room-code" class="code-text">------</span>
+                    <button id="btn-copy-code" class="icon-btn" title="Copy Room Link">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <section class="lobby-body">
+            <!-- Left: Grid of Player Tiles -->
+            <div id="player-slots-grid" class="player-slots-grid">
+                <!-- Injected via JavaScript -->
+            </div>
+
+            <!-- Right: Room Rules & Controls -->
+            <aside class="lobby-sidebar">
+                <div class="rules-card">
+                    <h3>ROOM RULES</h3>
+                    <p>Play cards face-down and claim a rank. Tell the truth or bluff your way through. If challenged, caught liars pick up the pile!</p>
+
+                    <!-- Host Deck Selector -->
+                    <div id="host-deck-config" class="deck-config">
+                        <label for="select-decks">Standard Decks (52 cards each):</label>
+                        <select id="select-decks" class="deck-select">
+                            <option value="1">1 Deck (52 cards)</option>
+                            <option value="2">2 Decks (104 cards)</option>
+                            <option value="3">3 Decks (156 cards)</option>
+                            <option value="4">4 Decks (208 cards)</option>
+                            <option value="5">5 Decks (260 cards)</option>
+                        </select>
+                        <div id="deck-stats" class="deck-stats">~0 cards per player</div>
+                    </div>
+                </div>
+
+                <div class="lobby-status-card">
+                    <div id="lobby-ready-counter" class="ready-counter">0/0</div>
+                    <div class="ready-subtext">PLAYERS READY</div>
+
+                    <button id="btn-ready-toggle" class="btn btn-secondary btn-block">Ready</button>
+                    <button id="btn-start-game" class="btn btn-gradient btn-block hidden">▶ START GAME</button>
+                    <div id="lobby-start-hint" class="start-hint">Waiting for all players to be ready...</div>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <!-- VIEW 3: GAME TABLE SCREEN -->
+    <main id="view-table" class="view">
+        <header class="table-header">
+            <div class="table-brand">
+                <h2>PokerFace</h2>
+                <span id="table-room-code-badge" class="badge badge-purple">CODE: ------</span>
+            </div>
+
+            <div class="table-top-actions">
+                <button id="btn-toggle-log" class="btn btn-sm btn-secondary mobile-only-btn" title="Toggle Log">
+                    📜 Log
+                </button>
+                <button id="btn-table-copy" class="btn btn-sm btn-secondary">Invite Link</button>
+                <button id="btn-leave-game" class="btn btn-sm btn-danger">Leave</button>
+            </div>
+        </header>
+
+        <!-- Center Arena -->
+        <section class="table-arena">
+            <!-- 5-Second Reveal & Countdown Overlay -->
+            <div id="bluff-reveal-overlay" class="bluff-reveal-overlay hidden">
+                <div class="reveal-card-modal">
+                    <div id="reveal-verdict-title" class="reveal-verdict-title">BLUFF CHALLENGE</div>
+                    <div id="reveal-verdict-desc" class="reveal-verdict-desc">Revealing challenged cards...</div>
+                    <div id="revealed-cards-container" class="revealed-cards-container"></div>
+                    <div class="countdown-wrapper">
+                        <span>Next round in</span>
+                        <div id="reveal-countdown-timer" class="countdown-number">5</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="radial-table">
+                <!-- Opponent seats arranged dynamically around felt -->
+                <div id="opponent-seats-container" class="opponent-seats"></div>
+
+                <!-- Central Table Felt -->
+                <div class="table-center">
+                    <div class="claim-banner">
+                        <span class="label">CURRENT CLAIM</span>
+                        <h2 id="current-rank-display">Waiting for lead...</h2>
+                    </div>
+
+                    <div class="central-pile-wrapper">
+                        <div id="card-pile-stack" class="card-pile-stack">
+                            <!-- Visual card backs stacked dynamically -->
+                        </div>
+                        <div id="pile-count-badge" class="pile-count-badge">0 Cards</div>
+                    </div>
+
+                    <div id="last-move-announcement" class="last-move-announcement">
+                        Waiting for match to begin...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Side / Drawer Activity Log -->
+            <aside id="activity-log-drawer" class="activity-log-drawer">
+                <div class="log-header">
+                    <span>Activity Log</span>
+                    <button id="btn-close-log" class="icon-btn mobile-only-btn">&times;</button>
+                </div>
+                <div id="activity-log-entries" class="log-entries"></div>
+            </aside>
+        </section>
+
+        <!-- Player Bottom Dock -->
+        <footer class="player-bottom-dock">
+            <!-- Rank Picker Modal -->
+            <div id="rank-picker-modal" class="rank-picker-modal hidden">
+                <div class="modal-content">
+                    <h4>Declare Rank for this Play:</h4>
+                    <div id="rank-options-grid" class="rank-options-grid"></div>
+                </div>
+            </div>
+
+            <div class="dock-controls">
+                <div class="dock-turn-indicator">
+                    <span id="turn-status-text">Waiting...</span>
+                    <span id="selection-counter" class="selection-counter">0 selected</span>
+                </div>
+
+                <div class="dock-actions">
+                    <button id="btn-play-cards" class="btn btn-primary" disabled>Play</button>
+                    <button id="btn-skip-turn" class="btn btn-secondary" disabled>Skip</button>
+                    <button id="btn-call-bluff" class="btn btn-danger" disabled>Bluff!</button>
+                </div>
+            </div>
+
+            <!-- Player's Card Hand -->
+            <div id="player-hand-container" class="player-hand-container">
+                <!-- Cards rendered dynamically -->
+            </div>
+        </footer>
+    </main>
+
+    <!-- Scripts -->
+    <script src="/static/js/websocket.js"></script>
+    <script src="/static/js/lobby.js"></script>
+    <script src="/static/js/table.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
